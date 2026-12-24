@@ -2,6 +2,7 @@ import { UserProfileSection } from './UserProfileSection'
 import { APIKeySection } from './APIKeySection'
 import { ModelSelectSection } from './ModelSelectSection'
 import { ExerciseMasterSection } from './ExerciseMasterSection'
+import { DataExportSection } from './DataExportSection'
 
 export function SettingsContent() {
   return (
@@ -10,6 +11,7 @@ export function SettingsContent() {
       <APIKeySection />
       <ModelSelectSection />
       <ExerciseMasterSection />
+      <DataExportSection />
     </div>
   )
 }

@@ -4,7 +4,7 @@ title: "設定画面"
 type: "prd"
 status: "draft"
 created: "2026-04-06"
-updated: "2026-05-03"
+updated: "2026-12-24"
 depends-on: ["prd-gymini", "prd-api-key", "prd-exercise-master", "prd-user-profile"]
 tags: ["settings", "phase-2"]
 category: "view"
@@ -34,6 +34,7 @@ graph TB
         ManageProfile[プロフィールを設定]
         ManageAPIKey[APIキーを管理]
         ManageExercise[種目マスターを管理]
+        ExportData[データを書き出す]
         CloseSettings[設定画面を閉じる]
     end
 
@@ -104,7 +105,15 @@ requirementDiagram
     SettingsScreen - contains -> CloseReturn
     SettingsScreen - contains -> UserProfileSection
     SettingsScreen - contains -> APIKeySection
+    functionalRequirement DataExportSection {
+        id: FR_039
+        text: "記録データをJSONファイルに書き出す"
+        risk: low
+        verifymethod: test
+    }
+
     SettingsScreen - contains -> ExerciseMasterSection
+    SettingsScreen - contains -> DataExportSection
     APIKeySection - derives -> GearBadge
 ```
 
@@ -168,6 +177,34 @@ APIキーセクションの下に種目マスター管理セクションを表�
 2. 検索入力フィールド（リアルタイム絞り込み）
 3. 種目一覧（各行に名前 + 編集ボタン）
 4. 追加ボタン（`+` アイコン + 「種目を追加」ラベル）
+
+**検証方法:** テストによる検証
+
+### FR_039: データ書き出しセクション
+
+設定画面の最下部にデータ書き出しセクションを表示する。「データを書き出す」ボタンをタップすると、記録データをJSONファイル（`gymini-export-YYYYMMDD.json`）として書き出す。Web Share API でファイル共有できる環境（iPhone PWA 等）では共有シートを開き、できない環境ではダウンロードする。
+
+**書き出す形式:**
+
+```json
+{
+  "app": "gymini",
+  "version": 1,
+  "exportedAt": "2026-12-24T12:00:00.000Z",
+  "workouts": [],
+  "exercises": [],
+  "userProfile": {}
+}
+```
+
+- `workouts` / `exercises` / `userProfile` は localStorage の `gymini:workouts` / `gymini:exercises` / `gymini:user-profile` の中身をそのまま入れる
+- APIキー（`gymini:api-key`）、チャット履歴（`gymini:chat`）、進行中セッション（`gymini:workout-session`）は含めない
+- データが空・破損している場合は空配列／空オブジェクトで書き出し、壊れない
+
+**セクション構成:**
+1. セクションラベル「データ」
+2. 「データを書き出す」ボタン
+3. 含まれるもの・含まれないものの説明文
 
 **検証方法:** テストによる検証
 
